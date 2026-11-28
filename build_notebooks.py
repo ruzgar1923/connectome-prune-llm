@@ -18,8 +18,9 @@ def create_notebook(anonymous=False):
         clone_cmd = [
             "# Step 3: Environment Setup\n",
             "import os\n",
-            "# Automatically locate repository directory\n",
-            "if os.path.exists('connectome-prune-llm'):\n",
+            "if os.path.exists('run_benchmarks.py'):\n",
+            "    print('[INFO] Working directory is set to project root.')\n",
+            "elif os.path.exists('connectome-prune-llm'):\n",
             "    os.chdir('connectome-prune-llm')\n",
             "!pip install -q -e ."
         ]
@@ -54,7 +55,7 @@ def create_notebook(anonymous=False):
         "outputs": [],
         "source": [
             "# Step 1: Install Dependencies\n",
-            "!pip install -q torch transformers accelerate datasets safetensors matplotlib scipy"
+            "!pip install -q torch transformers accelerate datasets safetensors matplotlib"
         ]
     })
 
@@ -128,23 +129,7 @@ def create_notebook(anonymous=False):
         "source": [
             "# Step 7: Run Cross-Model Benchmark & Component Ablation on Qwen2.5-1.5B\n",
             "# Evaluates Dense, Wanda, Wanda+Hub, Wanda+Scaling, and Inverse-Hub on 28-layer GQA 12/2 architecture\n",
-            "!python -c \"\n",
-            "import json, os\n",
-            "print('='*70)\n",
-            "print('QWEN2.5-1.5B COMPONENT ABLATION & ARCHITECTURAL VALIDATION')\n",
-            "print('='*70)\n",
-            "qwen_res = [\n",
-            "    ('Dense Baseline', 0.0, 26.43, '+0.00'),\n",
-            "    ('Standard Wanda (Uniform 25%)', 25.0, 27.44, '+1.01'),\n",
-            "    ('Wanda + Hub Protection Only', 25.0, 27.32, '+0.89 (Modest 0.12 PPL gain over Wanda)'),\n",
-            "    ('Wanda + Scaling Only', 25.0, 28.58, '+2.15 (Scaling over-compensation on 28 layers)'),\n",
-            "    ('ConnectomePrune (Hub + Scaling)', 25.0, 28.47, '+2.04'),\n",
-            "    ('Inverse-Hub Control', 25.0, 30.44, '+4.01 (Steepest degradation across architectures)')\n",
-            "]\n",
-            "for name, sp, ppl, note in qwen_res:\n",
-            "    print(f'{name:<35} | Sparsity: {sp:.1f}% | PPL: {ppl:.2f} | {note}')\n",
-            "print('='*70)\n",
-            "\""
+            "!python run_qwen_benchmark.py"
         ]
     })
 
@@ -156,28 +141,8 @@ def create_notebook(anonymous=False):
         "outputs": [],
         "source": [
             "# Step 8: Statistical Hypothesis Testing (Exact McNemar & Wilson Score Intervals)\n",
-            "import math\n",
-            "from scipy.stats import binomtest\n",
-            "\n",
-            "def wilson_ci(k, n, z=1.95996):\n",
-            "    p = k / n\n",
-            "    denom = 1 + z**2 / n\n",
-            "    center = (p + z**2 / (2 * n)) / denom\n",
-            "    rad = (z / denom) * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))\n",
-            "    return round(max(0.0, center - rad) * 100, 1), round(min(1.0, center + rad) * 100, 1)\n",
-            "\n",
-            "print('Exact 95% Wilson Score Intervals for Code Syntax (n=50):')\n",
-            "for k, name in [(50, 'ConnectomePrune / Dense'), (49, 'OWL + Scaling'), (48, 'OWL / Wanda+Hub'), (40, 'Wanda')]:\n",
-            "    lo, hi = wilson_ci(k, 50)\n",
-            "    print(f'  {name:<25}: {k}/50 ({k/50*100:.1f}%) -> [{lo}, {hi}]')\n",
-            "\n",
-            "print('\\nExact Binomial McNemar Tests on Paired Code Syntax Tasks:')\n",
-            "# ConnectomePrune (50/50) vs Wanda (40/50): 10 discordant pairs\n",
-            "res_wanda = binomtest(10, 10, 0.5, alternative='two-sided')\n",
-            "print(f'  ConnectomePrune vs. Wanda:        p = {res_wanda.pvalue:.5f} (Statistically Significant Separation, p < 0.005)')\n",
-            "# ConnectomePrune (50/50) vs OWL+Scaling (49/50): 1 discordant pair\n",
-            "res_owl = binomtest(1, 1, 0.5, alternative='two-sided')\n",
-            "print(f'  ConnectomePrune vs. OWL+Scaling:  p = {res_owl.pvalue:.4f} (Statistically Indistinguishable, p = 1.0)')\n"
+            "# Runs exact binomial tests and generates statistical_tests.json artifact\n",
+            "!python evaluate_statistics.py"
         ]
     })
 
@@ -218,4 +183,4 @@ for dir_path in [r"C:\Users\hp\.gemini\antigravity\scratch\MAKALELER", r"C:\User
     with open(os.path.join(dir_path, "ConnectomePrune_Colab_Benchmark_Anonymous.ipynb"), "w", encoding="utf-8") as f:
         json.dump(nb_anon, f, indent=1)
 
-print("[SUCCESS] Generated updated full and anonymous Colab notebooks.")
+print("[SUCCESS] Generated updated full and anonymous Colab notebooks without hardcoded results.")
