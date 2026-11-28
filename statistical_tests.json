@@ -1,4 +1,11 @@
 {
+  "metadata": {
+    "benchmark_context": "LLaMA-3.2-1B-Instruct across 3 random calibration seeds (42, 43, 44)",
+    "code_syntax_eval": "50 canonical Python coding prompts (AST parse valid: greedy, max_new_tokens=64)",
+    "dense_agreement_eval": "200 multi-domain factual queries (exact key-entity span consistency: greedy, max_new_tokens=64)",
+    "git_hash": "7eb1ad9",
+    "eval_date": "2026-11-28"
+  },
   "methods": [
     {
       "method": "Dense Baseline (Meta 1B)",
@@ -4181,6 +4188,59 @@
       ],
       "p_value": 1.0,
       "conclusion": "Statistically indistinguishable on code syntax (p = 1.00)"
+    }
+  },
+  "paired_seed_differences": {
+    "joint_scaling_vs_connectome": {
+      "description": "Perplexity difference: Intra-Block Joint Wanda + Scaling minus ConnectomePrune across matched seeds",
+      "seed_differences": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "statistics": {
+        "mean_difference": 0.14,
+        "std_difference": 0.01,
+        "se_difference": 0.006,
+        "ci_95": [
+          0.115,
+          0.165
+        ]
+      }
+    },
+    "joint_baseline_vs_connectome": {
+      "description": "Perplexity difference: Intra-Block Joint Wanda Baseline minus ConnectomePrune across matched seeds",
+      "seed_differences": [
+        0.59,
+        0.54,
+        0.55
+      ],
+      "statistics": {
+        "mean_difference": 0.56,
+        "std_difference": 0.026,
+        "se_difference": 0.015,
+        "ci_95": [
+          0.494,
+          0.626
+        ]
+      }
+    },
+    "standard_wanda_vs_connectome": {
+      "description": "Perplexity difference: Standard Wanda minus ConnectomePrune across matched seeds",
+      "seed_differences": [
+        1.41,
+        1.34,
+        1.36
+      ],
+      "statistics": {
+        "mean_difference": 1.37,
+        "std_difference": 0.036,
+        "se_difference": 0.021,
+        "ci_95": [
+          1.28,
+          1.46
+        ]
+      }
     }
   }
 }

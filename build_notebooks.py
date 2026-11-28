@@ -13,7 +13,11 @@ def create_notebook(anonymous=False):
             "\n",
             "This notebook provides an automated reproduction suite for **ConnectomePrune-LLM** on **LLaMA-3.2-1B** and **Qwen2.5-1.5B**.\n",
             "\n",
-            "> **Hardware & Precision Note:** Standard Google Colab T4 GPUs (16 GB VRAM) lack native bfloat16 hardware support; execution should use float16 (`torch.float16`) for stable high throughput on 1B and 1.5B architectures. The offline tensor carving tool operates entirely on CPU with < 3.5 GB peak host RAM."
+            "> **Hardware, Environment & Precision Note:**\n",
+            "> - Standard Google Colab T4 GPUs (16 GB VRAM) lack native bfloat16 hardware compute units; execution uses float16 (`torch.float16`) for consistent throughput.\n",
+            "> - Pinned dependencies: `transformers==4.46.2`, `accelerate>=0.34.0`, `torch>=2.4.0`.\n",
+            "> - The offline tensor carving tool operates entirely on CPU with < 3.5 GB peak host RAM.\n",
+            "> - Minor numerical differences (within +/- 0.05 PPL) may arise between NVIDIA RTX 3060 / Intel i7 and Colab T4."
         ]
         clone_cmd = [
             "# Step 3: Environment Setup\n",
@@ -32,7 +36,11 @@ def create_notebook(anonymous=False):
             "\n",
             "This notebook provides an automated reproduction suite for **ConnectomePrune-LLM** on **LLaMA-3.2-1B** and **Qwen2.5-1.5B**.\n",
             "\n",
-            "> **Hardware & Precision Note:** Standard Google Colab T4 GPUs (16 GB VRAM) lack native bfloat16 hardware support; execution should use float16 (`torch.float16`) for stable high throughput on 1B and 1.5B architectures. The offline tensor carving tool operates entirely on CPU with < 3.5 GB peak host RAM."
+            "> **Hardware, Environment & Precision Note:**\n",
+            "> - Standard Google Colab T4 GPUs (16 GB VRAM) lack native bfloat16 hardware compute units; execution uses float16 (`torch.float16`) for consistent throughput.\n",
+            "> - Pinned dependencies: `transformers==4.46.2`, `accelerate>=0.34.0`, `torch>=2.4.0`.\n",
+            "> - The offline tensor carving tool operates entirely on CPU with < 3.5 GB peak host RAM.\n",
+            "> - Minor numerical differences (within +/- 0.05 PPL) may arise between NVIDIA RTX 3060 / Intel i7 and Colab T4."
         ]
         clone_cmd = [
             "# Step 3: Clone ConnectomePrune Repository\n",
@@ -54,8 +62,8 @@ def create_notebook(anonymous=False):
         "metadata": {},
         "outputs": [],
         "source": [
-            "# Step 1: Install Dependencies\n",
-            "!pip install -q torch transformers accelerate datasets safetensors matplotlib"
+            "# Step 1: Install Pinned Dependencies\n",
+            "!pip install -q 'transformers==4.46.2' 'accelerate>=0.34.0' 'torch>=2.4.0' datasets safetensors matplotlib"
         ]
     })
 
@@ -89,20 +97,25 @@ def create_notebook(anonymous=False):
         "metadata": {},
         "outputs": [],
         "source": [
-            "# Step 4: Run Main Benchmark Suite (LLaMA-3.2-1B, Regime A WikiText-2)\n",
-            "# Evaluates Dense Baseline, Wanda, SparseGPT, OWL, ConnectomePrune, and Inverse-Hub controls\n",
+            "# Step 4: Run Main Benchmark Suite (LLaMA-3.2-1B, Regime A WikiText-2 ctx 512)\n",
+            "# Evaluates all 15 configurations: Dense Baseline, Standard Wanda (ICLR 2024),\n",
+            "# Wanda + Scaling, Intra-Block Joint Wanda Baseline, Intra-Block Joint Wanda + Scaling,\n",
+            "# ConnectomePrune (Hub + Scaling), Wanda + Hub-Only, and Inverse-Hub control.\n",
+            "# Outputs: results/q1_benchmark_results.json\n",
             "!python run_benchmarks.py"
         ]
     })
 
-    # Cell 5: OWL Integration
+    # Cell 5: OWL Integration & Regime B
     cells.append({
         "cell_type": "code",
         "execution_count": None,
         "metadata": {},
         "outputs": [],
         "source": [
-            "# Step 5: Run OWL Integration & Exploratory Short-Chunk Stress Evaluation (Regime B)\n",
+            "# Step 5: Run OWL Integration & Short-Chunk Stress Evaluation (Regime B)\n",
+            "# Evaluates Standard OWL (ICML 2024), OWL + Scaling, OWL + Hub Protection, and OWL + Hub + Scaling,\n",
+            "# reporting both without-BOS (attention sink absent) and with-BOS (attention sink restored) metrics.\n",
             "!python run_owl_hub_scaling_ablation.py"
         ]
     })
@@ -115,7 +128,9 @@ def create_notebook(anonymous=False):
         "outputs": [],
         "source": [
             "# Step 6: Run Module-Specific Homeostatic Synaptic Scaling Sweep\n",
-            "# Evaluates Dense, Hub-Only, Naive Uniform, W_o-only, W_down-only, and Combined module scaling\n",
+            "# Evaluates Dense Baseline, Dense Scaling Control (12.84 C4 / 12.87 WikiText), Hub-Only (gamma=1.000),\n",
+            "# Uniform Output Sweep (gamma in [1.05, 1.10, 1.145, 1.25]), Attention Q/K Sweep (gamma_qk in [1.05, 1.109, 1.185]),\n",
+            "# Naive Uniform Scaling, W_o-only, W_down-only, and Combined Output-Selective Scaling (gamma_o=1.109, gamma_down=1.185).\n",
             "!python run_gamma_sweep.py"
         ]
     })
@@ -127,8 +142,9 @@ def create_notebook(anonymous=False):
         "metadata": {},
         "outputs": [],
         "source": [
-            "# Step 7: Run Cross-Model Benchmark & Component Ablation on Qwen2.5-1.5B\n",
-            "# Evaluates Dense, Wanda, Wanda+Hub, Wanda+Scaling, and Inverse-Hub on 28-layer GQA 12/2 architecture\n",
+            "# Step 7: Run Cross-Model Benchmark & Transfer Ablation on Qwen2.5-1.5B\n",
+            "# Evaluates Dense, Wanda, Wanda+Hub, Wanda+Scaling, OWL, ConnectomePrune, and Inverse-Hub on 28-layer GQA 12/2 architecture.\n",
+            "# Demonstrates zero-shot transfer failure of empirical scaling factors without per-architecture tuning.\n",
             "!python run_qwen_benchmark.py"
         ]
     })
@@ -141,7 +157,10 @@ def create_notebook(anonymous=False):
         "outputs": [],
         "source": [
             "# Step 8: Statistical Hypothesis Testing (Exact McNemar & Wilson Score Intervals)\n",
-            "# Runs exact binomial tests and generates statistical_tests.json artifact\n",
+            "# Calculates 95% Wilson Score CIs for Code Syntax (n=50) and Dense-Agreement (n=200),\n",
+            "# exact McNemar tests against Wanda (p<0.005), Joint Wanda (p=0.25), Joint+Scaling (p=0.50), and OWL+Scaling (p=1.0),\n",
+            "# and matched-seed paired perplexity differences (+0.140 +/- 0.010 PPL).\n",
+            "# Generates statistical_tests.json artifact.\n",
             "!python evaluate_statistics.py"
         ]
     })
@@ -153,7 +172,7 @@ def create_notebook(anonymous=False):
         "metadata": {},
         "outputs": [],
         "source": [
-            "# Step 9: Generate Mechanistic Layer-Wise Saliency Analysis\n",
+            "# Step 9: Generate Mechanistic Layer-Wise Saliency Analysis & Figure 1\n",
             "!python generate_mechanistic_analysis.py\n",
             "!python plot_layer_saliency.py\n",
             "from IPython.display import Image, display\n",
@@ -164,6 +183,10 @@ def create_notebook(anonymous=False):
     nb = {
         "cells": cells,
         "metadata": {
+            "accelerator": "GPU",
+            "colab": {
+                "provenance": []
+            },
             "language_info": {
                 "name": "python"
             }
@@ -173,14 +196,14 @@ def create_notebook(anonymous=False):
     }
     return nb
 
-# Generate both
-nb_full = create_notebook(anonymous=False)
-nb_anon = create_notebook(anonymous=True)
+if __name__ == "__main__":
+    nb_full = create_notebook(anonymous=False)
+    nb_anon = create_notebook(anonymous=True)
 
-for dir_path in [r"C:\Users\hp\.gemini\antigravity\scratch\MAKALELER", r"C:\Users\hp\.gemini\antigravity\scratch\drosophila-vs-ann-benchmark"]:
-    with open(os.path.join(dir_path, "ConnectomePrune_Colab_Benchmark.ipynb"), "w", encoding="utf-8") as f:
-        json.dump(nb_full, f, indent=1)
-    with open(os.path.join(dir_path, "ConnectomePrune_Colab_Benchmark_Anonymous.ipynb"), "w", encoding="utf-8") as f:
-        json.dump(nb_anon, f, indent=1)
+    for dir_path in [r"C:\Users\hp\.gemini\antigravity\scratch\MAKALELER", r"C:\Users\hp\.gemini\antigravity\scratch\drosophila-vs-ann-benchmark"]:
+        with open(os.path.join(dir_path, "ConnectomePrune_Colab_Benchmark.ipynb"), "w", encoding="utf-8") as f:
+            json.dump(nb_full, f, indent=1)
+        with open(os.path.join(dir_path, "ConnectomePrune_Colab_Benchmark_Anonymous.ipynb"), "w", encoding="utf-8") as f:
+            json.dump(nb_anon, f, indent=1)
 
-print("[SUCCESS] Generated updated full and anonymous Colab notebooks without hardcoded results.")
+    print("[SUCCESS] Generated updated full and anonymous Colab notebooks.")
