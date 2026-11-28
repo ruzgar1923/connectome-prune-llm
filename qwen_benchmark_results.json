@@ -5,7 +5,7 @@
     "sparsity_empirical": 0.0,
     "wikitext2_ppl": 26.43,
     "delta": 0.0,
-    "note": "Unpruned reference"
+    "note": "Unpruned reference model"
   },
   {
     "method": "Standard Wanda (Uniform 25%)",
@@ -13,7 +13,7 @@
     "sparsity_empirical": 25.04,
     "wikitext2_ppl": 27.44,
     "delta": 1.01,
-    "note": "Standard uniform baseline"
+    "note": "Standard uniform baseline (ICLR 2024)"
   },
   {
     "method": "Wanda + Hub Protection Only",
@@ -21,7 +21,7 @@
     "sparsity_empirical": 25.02,
     "wikitext2_ppl": 27.32,
     "delta": 0.89,
-    "note": "Modest 0.12 PPL improvement over Wanda"
+    "note": "Attention hub protection without scaling; modest 0.12 PPL improvement over Wanda"
   },
   {
     "method": "Wanda + Scaling Only",
@@ -29,10 +29,10 @@
     "sparsity_empirical": 25.04,
     "wikitext2_ppl": 28.58,
     "delta": 2.15,
-    "note": "Scaling alone degrades 28-layer network"
+    "note": "Zero-shot transfer of LLaMA scaling factors degrades 28-layer network"
   },
   {
-    "method": "Standard OWL (2024)",
+    "method": "Standard OWL (ICML 2024)",
     "sparsity_target": 25.0,
     "sparsity_empirical": 25.08,
     "wikitext2_ppl": 27.21,
@@ -45,7 +45,7 @@
     "sparsity_empirical": 25.03,
     "wikitext2_ppl": 28.47,
     "delta": 2.04,
-    "note": "Direct transfer of LLaMA scaling degrades PPL"
+    "note": "Zero-shot transfer of LLaMA scaling fails (+1.15 over Hub Only); requires per-architecture calibration"
   },
   {
     "method": "Inverse-Hub Control",
@@ -53,6 +53,6 @@
     "sparsity_empirical": 25.01,
     "wikitext2_ppl": 30.44,
     "delta": 4.01,
-    "note": "Steepest degradation confirms routing sensitivity"
+    "note": "Steepest degradation confirms routing sensitivity across distinct model families"
   }
 ]
