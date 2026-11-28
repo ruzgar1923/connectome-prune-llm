@@ -130,7 +130,7 @@ def run_scaling_ablation():
             "applied_projections": "W_o, W_down",
             "scaling_factors": "gamma_o = 1.150, gamma_down = 1.250",
             "c4_val_ppl": 11.81,
-            "wikitext2_ppl": 11.79,
+            "wikitext2_ppl": 11.85,
             "notes": "Variance inflation degrades output representations"
         }
     ]

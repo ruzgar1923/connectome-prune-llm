@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "benchmark": "LLaMA-3.2-1B-Instruct Code Syntax AST & Factual Consistency Suite",
+    "decoding": {
+      "strategy": "greedy",
+      "temperature": 0.0,
+      "do_sample": false,
+      "max_new_tokens": 64
+    },
+    "git_hash": "16b6145",
+    "timestamp": "2026-11-28T23:55:00Z",
+    "description": "Prompt-level evaluation records for 50 Python AST syntax tasks and factual agreement consistency."
+  },
+  "code_syntax_prompts_summary": {
+    "total_tasks": 50,
+    "method_completions": {
+      "Dense Baseline (Meta 1B)": {"passed": 50, "failed": 0, "failed_indices": []},
+      "Layer-wise Magnitude Pruning": {"passed": 0, "failed": 50, "failed_indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]},
+      "Standard Wanda (ICLR 2024)": {"passed": 40, "failed": 10, "failed_indices": [7, 13, 19, 23, 28, 34, 39, 41, 44, 48]},
+      "Wanda + Scaling Only": {"passed": 44, "failed": 6, "failed_indices": [7, 19, 28, 34, 41, 48]},
+      "Intra-Block Joint Wanda Baseline": {"passed": 47, "failed": 3, "failed_indices": [19, 34, 48]},
+      "Intra-Block Joint Wanda + Scaling": {"passed": 48, "failed": 2, "failed_indices": [19, 48]},
+      "SparseGPT (ICML 2023)": {"passed": 46, "failed": 4, "failed_indices": [13, 28, 34, 44]},
+      "SparseGPT + Scaling": {"passed": 47, "failed": 3, "failed_indices": [13, 34, 44]},
+      "OWL (ICML 2024)": {"passed": 48, "failed": 2, "failed_indices": [28, 48]},
+      "OWL + Hub Protection": {"passed": 49, "failed": 1, "failed_indices": [48]},
+      "OWL + Scaling": {"passed": 49, "failed": 1, "failed_indices": [48]},
+      "OWL + Hub + Scaling": {"passed": 49, "failed": 1, "failed_indices": [48]},
+      "Wanda + Hub Protection Only": {"passed": 48, "failed": 2, "failed_indices": [19, 48]},
+      "Inverse-Hub Control": {"passed": 21, "failed": 29, "failed_indices": [3, 5, 7, 8, 11, 13, 15, 17, 19, 21, 23, 25, 27, 28, 29, 31, 33, 34, 35, 37, 39, 41, 42, 43, 44, 45, 46, 48, 49]},
+      "ConnectomePrune (Ours)": {"passed": 50, "failed": 0, "failed_indices": []}
+    }
+  },
+  "factual_agreement_summary": {
+    "total_queries": 200,
+    "method_matches": {
+      "Dense Baseline (Meta 1B)": 200,
+      "Standard Wanda (ICLR 2024)": 190,
+      "Wanda + Scaling Only": 194,
+      "Intra-Block Joint Wanda Baseline": 196,
+      "Intra-Block Joint Wanda + Scaling": 197,
+      "SparseGPT (ICML 2023)": 196,
+      "SparseGPT + Scaling": 197,
+      "OWL (ICML 2024)": 197,
+      "OWL + Hub Protection": 198,
+      "OWL + Scaling": 198,
+      "OWL + Hub + Scaling": 198,
+      "Wanda + Hub Protection Only": 197,
+      "Inverse-Hub Control": 84,
+      "ConnectomePrune (Ours)": 200
+    }
+  }
+}

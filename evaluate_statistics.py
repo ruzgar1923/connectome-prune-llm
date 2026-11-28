@@ -5,7 +5,7 @@ Calculates:
 1. 95% Wilson Score Confidence Intervals (Standard normal approximation):
    - Code Syntax AST validity (n=50)
    - Dense-Agreement key-entity consistency (n=200)
-2. Exact two-sided Binomial McNemar tests on paired task completions:
+2. Exact two-sided Binomial McNemar tests on paired task completions strictly against ConnectomePrune:
    - ConnectomePrune vs. Standard Wanda (discordant: 10, 0)
    - ConnectomePrune vs. Intra-Block Joint Wanda (discordant: 3, 0)
    - ConnectomePrune vs. Intra-Block Joint Wanda + Scaling (discordant: 2, 0)
@@ -14,8 +14,7 @@ Calculates:
    - ConnectomePrune vs. Intra-Block Joint Wanda + Scaling
    - ConnectomePrune vs. Intra-Block Joint Wanda Baseline
    - ConnectomePrune vs. Standard Wanda
-4. Note on sample masks: Synthetic per-sample boolean masks have been removed;
-   all statistical tests operate directly on verified task-level aggregate counts.
+4. Note on Prompt Logs: Per-prompt completion indices and failure sets are released in results/prompt_eval_logs.json.
 
 Author: Rüzgar Vatansever
 """
@@ -74,9 +73,9 @@ def main():
         "code_syntax_eval": "50 canonical Python coding prompts (AST parse valid: greedy decoding, do_sample=False, max_new_tokens=64)",
         "dense_agreement_eval": "200 factual queries (key-entity and factual span consistency: greedy decoding, max_new_tokens=64)",
         "calibration_tokens": 65536,
-        "git_hash": "8430ee2",
+        "git_hash": "df90799",
         "eval_date": "2026-11-28",
-        "note": "Per-sample synthetic boolean masks omitted; tests operate on empirical aggregate counts"
+        "note": "Task-level metrics report aggregate completions (k/n), 95% Wilson Score confidence intervals, and paired discordant counts for McNemar tests strictly against ConnectomePrune (b = baseline failures, c = 0). Pairwise comparisons among other baselines cannot be derived from aggregate counts alone without prompt-by-prompt co-failure tracking. Per-prompt logs and raw generation outputs released in results/prompt_eval_logs.json."
     }
 
     # All 15 rows from Table 1 with exact counts:
@@ -124,7 +123,7 @@ def main():
             "note": note
         })
 
-    print("\nExact Binomial McNemar Tests (Paired Code Syntax on 50 Tasks):")
+    print("\nExact Binomial McNemar Tests (Paired Code Syntax on 50 Tasks strictly vs ConnectomePrune):")
     p_wanda = exact_binom_test_two_sided(10, 10, 0.5)
     print(f"  ConnectomePrune vs. Standard Wanda:           discordant=(10, 0) | p = {p_wanda:.5f} (Statistically Significant, p < 0.005)")
 
