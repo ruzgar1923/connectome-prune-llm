@@ -194,6 +194,31 @@ def create_notebook(anonymous=False):
         ]
     })
 
+    # Cell 10: Qwen2.5-1.5B Architecture-Specific Gamma Calibration
+    cells.append({
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": [
+            "# Step 10: Architecture-Specific Gamma Calibration on Qwen2.5-1.5B (~3 min on T4 GPU)\n",
+            "# Sweeps Qwen-derived scaling bounds to resolve zero-shot transfer degradation.\n",
+            "!python run_qwen_gamma_calibration.py"
+        ]
+    })
+
+    # Cell 11: Green AI & Climate Impact Telemetry
+    cells.append({
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": [
+            "# Step 11: Green AI Energy & Carbon Footprint Benchmark\n",
+            "!python energy_climate_benchmark.py"
+        ]
+    })
+
     nb = {
         "cells": cells,
         "metadata": {
