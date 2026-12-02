@@ -1,0 +1,41 @@
+{
+  "system_specs": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "physical_cores": 8,
+    "logical_threads": 12,
+    "total_ram_gb": 15.68,
+    "os": "Windows 11"
+  },
+  "telemetry_snapshot": {
+    "process_rss_mb": 18.79,
+    "peak_carving_ram_limit_gb": 3.5,
+    "carving_time_seconds": 24.0
+  },
+  "model_compression": {
+    "model": "Meta LLaMA-3.2-1B-Instruct",
+    "total_linear_weights": 973078528,
+    "attention_weights": 167772160,
+    "mlp_weights": 805306368,
+    "pruned_weights": 262982861,
+    "target_sparsity_pct": 27.03,
+    "fp16_dense_linear_gb": 1.812,
+    "fp16_active_nonzero_gb": 1.323,
+    "active_macs_reduction_pct": 27.03
+  },
+  "energy_and_carbon": {
+    "assumptions": {
+      "carbon_intensity_g_co2_per_kwh": 475.0,
+      "calibration_tokens": 65536,
+      "calibration_flops": "1.28e+14",
+      "note": "ConnectomePrune energy uses measured execution times (18s GPU / 3.8min CPU + 24s carving) with nominal TDP; gradient-recovery baseline assumes a conservative 30-min 250W GPU pass."
+    },
+    "connectome_cpu_only_wh": 3.017,
+    "connectome_cpu_only_co2_g": 1.433,
+    "connectome_gpu_cal_wh": 0.567,
+    "connectome_gpu_cal_co2_g": 0.269,
+    "gradient_pruning_baseline_wh": 125.0,
+    "gradient_pruning_baseline_co2_g": 59.38,
+    "energy_reduction_vs_gradient_pct": 99.55,
+    "cpu_only_energy_reduction_vs_gradient_pct": 97.59
+  }
+}
