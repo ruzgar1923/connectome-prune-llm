@@ -1,0 +1,172 @@
+% ============================================================================
+% ConnectomeAI (Paper 1): IEEE IJCNN 2027 Submission (Overleaf-Ready)
+% Standard IEEE two-column conference proceedings format (max 6 pages).
+% Compile with pdfLaTeX on Overleaf (IEEEtran is built-in).
+% ============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\begin{document}
+
+\title{Connectome-Inspired Sparse Spiking Architectures: Arithmetic Energy, Ablations, and Readout Trade-Offs in Olfactory Plume Tracking%
+\thanks{Preliminary note (v1) DOI: \href{https://doi.org/10.5281/zenodo.24375969}{10.5281/zenodo.24375969}. Code: \url{https://github.com/ruzgar1923/connectome-snn-benchmark}.}
+}
+
+\author{\IEEEauthorblockN{R\"{u}zgar Vatansever}
+\IEEEauthorblockA{\textit{Independent Researcher} \\
+\textit{\c{S}ehit \"{O}\u{g}retmen Necmeddin Kuyucu Anatolian High School}\\
+Gebze, Kocaeli, T\"{u}rkiye \\
+Email: rzvatansevertr@gmail.com \quad ORCID: 0009-0004-9477-8422}
+}
+
+\maketitle
+
+\begin{abstract}
+Autonomous edge robotics operates under strict sub-watt power budgets where continuous floating-point matrix multiplications in dense artificial neural networks (ANNs) are energy-prohibitive. Inspired by recent \textit{Drosophila melanogaster} connectome reconstructions showing extreme structural sparsity and heavy-tailed synaptic weights, we evaluate a biologically constrained Spiking Neural Network (Bio-SNN: 98.5\% structural sparsity, log-normal weights, 80/20 Dale polarity, leaky integrate-and-fire dynamics with $\beta = 0.95$) in a 2D turbulent olfactory plume-tracking benchmark ($N = 1{,}200$ recurrent units, 400 steps). Extending our preliminary arithmetic energy note (v1), this expanded study contributes: (1) complete mathematical specification of the turbulent plume, 6-channel sensorimotor interface, and 45~nm CMOS logic cost model; (2) component-wise untrained ablations across $n = 25$ seeds isolating Dale's principle, log-normal vs.\ Gaussian weights, leak decay ($\beta = 0.95$ vs.\ $0.85$), and sparsity ($95.0\%$--$99.5\%$); (3) Evolutionary Strategy (ES) readout training across $n = 10$ held-out seeds comparing Bio-SNN against uniform 98.5\%-sparse ANN and dense ANN; and (4) an explicit SRAM memory-transport sensitivity boundary. Under ES readout training, Bio-SNN improves mean source proximity from 135.26 to $44.59 \pm 50.15$ (50.0\% arrival success) using only $0.459~\mu\text{J}$ recurrent core arithmetic energy---achieving $33.1\times$ lower core energy than trained sparse ANN ($15.201~\mu\text{J}$, 90.0\% success) and $2{,}998\times$ lower than trained dense ANN ($1{,}376.47~\mu\text{J}$, 70.0\% success). Extending to a realistic Lagrangian advected-filament plume ($n = 20$ unseen seeds), replacing ES with online FORCE/RLS readout learning raises Bio-SNN arrival success to 85.0\% at $0.428~\mu\text{J}$ without modifying recurrent weights, while surrogate-gradient BPTT reaches 90.0\% at $0.335~\mu\text{J}$---$22.7\times$ lower core energy than matched Sparse ANN ($7.589~\mu\text{J}$, 100.0\%) and $3{,}449\times$ lower than Dense ANN ($1{,}154.56~\mu\text{J}$, 70.0\%).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Spiking Neural Networks, Neuromorphic Computing, Connectomics, Olfactory Navigation, FORCE Learning, Surrogate Gradients, Edge Robotics.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Edge sensorimotor navigation requires continuous real-time inference under tight energy budgets. Recent whole-brain connectomic reconstructions of adult \textit{Drosophila melanogaster}~\cite{dorkenwald2024neuronal,schlegel2024whole} reveal sparse, heavy-tailed, sign-segregated wiring that processes turbulent odor plumes~\cite{carde2008navigational} with minimal metabolic cost. While spiking neural networks (SNNs) promise event-driven efficiency on neuromorphic silicon~\cite{davies2018loihi,merolla2014million,roy2019towards}, fair evaluations must separate pure arithmetic energy~\cite{horowitz2014computing} from hardware memory-transport costs, isolate individual biological priors via ablations, and test performance under learned policies rather than relying solely on untrained random reservoirs~\cite{maass2002real}.
+
+\section{Simulation Physics, Architecture \& Energy Model}
+
+\subsection{Turbulent Plume Arena \& Sensorimotor Encoding}
+Agents navigate a $200 \times 100$ unit 2D wind-tunnel arena with an odor source at $(20, 50)$, 12 circular obstacles ($r = 4.0$), and initial agent state at $(175, 50)$ facing west ($\theta = \pi$). At step $t_k = 0.1k$, left and right antennae sample the plume at $\pm 45^\circ$ (offset 2.5 units). For downstream offset $dx = x - 20 \ge 0$, odor concentration follows:
+\begin{equation}
+\begin{aligned}
+C(x, y, t) &= \frac{\exp\!\left(-\frac{1}{2}\left(\frac{dy}{\sigma_y}\right)^2\right)}{1 + 0.02\,dx} \cdot \mathrm{clip}\!\Big(0.5 + 0.5\big[\sin(0.4\,dx - 1.2t)\\
+&\quad \cdot \cos(0.5\,dy + 0.8t) + 0.5\sin(1.1\,dx + 2.3t)\big],\, 0,\, 1\Big) + \mathcal{N}(0, 0.05),
+\end{aligned}
+\end{equation}
+where $\sigma_y = 3.0 + 0.15\,dx$. The 6-D input vector encodes $[\mathrm{clip}(c_L, 0, 5),\allowbreak\ \mathrm{clip}(c_R, 0, 5),\allowbreak\ c_L - c_R,\allowbreak\ 1/(d_{\text{obs}} + 1),\allowbreak\ \cos\theta,\allowbreak\ \sin\theta]$. The 2-D motor readout $u = \tanh(W_{\text{out}}^\top s_t)$ updates heading by $0.35(u_0 - u_1)$ and forward speed by $1.2(0.8 + 0.4\,\mathrm{clip}(c_L + c_R, 0, 3))$. Episodes run up to 400 steps and terminate upon reaching $d_{\text{source}} < 15.0$.
+
+\subsection{Bio-SNN \& Matched ANN Baselines}
+The recurrent reservoir ($N = 1{,}200$ LIF neurons, $V_{\text{th}} = 1.0$, $\beta = 0.95$) updates membrane potential:
+\begin{equation}
+V_t = \beta V_{t-1}(1 - S_{t-1}) + W_{\text{in}} x_t + W_{\text{rec}} S_{t-1}, \quad S_t = \Theta(V_t - V_{\text{th}}).
+\end{equation}
+Recurrent weights follow $W_{\text{rec},ij} = M_{ij} w_{ij} s_j \sigma_{\text{scale}}$, where $M_{ij} \sim \mathrm{Bernoulli}(1 - \rho)$ with $\rho = 0.985$, $w_{ij} \sim \mathrm{LogNormal}(-1.0, 0.6)$~\cite{song2005highly}, Dale polarity $s_j \in \{+1\,(80\%), -1\,(20\%)\}$~\cite{dale1935pharmacology}, and $\sigma_{\text{scale}} = 0.4 / \sqrt{(1 - \rho)N}$ with zero autapses. Matched ReLU ANN baselines use identical dimensions ($6 \to 1{,}200 \to 2$) with either 0\% (Dense ANN) or 98.5\% (Uniform Sparse ANN) variance-rescaled sparsity.
+
+\subsection{Arithmetic Energy \& SRAM Transport Sensitivity}
+Following Horowitz~\cite{horowitz2014computing} at 45~nm CMOS, 32-bit float multiply-accumulate costs $E_{\text{MAC}} = 4.6$~pJ and event-driven accumulation costs $E_{\text{AC}} = 0.9$~pJ ($E_{\text{MAC}} / E_{\text{AC}} = 5.11$). In our v1 accounting, recurrent Bio-SNN transmissions consumed $0.509~\mu\text{J}$ (565,244 SynOps), ranging from $2.16~\mu\text{J}$ (dedicated bit-shift leak + event I/O) to $18.17~\mu\text{J}$ (FP32 leak/I/O), vs.\ $55.20~\mu\text{J}$ (uniform sparse ANN) and $2{,}665.06~\mu\text{J}$ (dense ANN). Crucially, arithmetic energy excludes off-core memory movement: fetching a 32-bit weight from local SRAM costs $\sim 5$~pJ~\cite{horowitz2014computing}. Thus, if every SynOp triggers an uncached SRAM read ($5.0 + 0.9 = 5.9$~pJ/op), total core energy becomes $\sim 3.34~\mu\text{J}$---still $12\times$--$17\times$ below a sparse ANN's combined SRAM+MAC cost ($\sim 9.6$~pJ/op), provided sparse CSR/event-queue indexing avoids scanning zero weights.
+
+\section{Experimental Results}
+
+\subsection{Component-Wise Untrained Ablations ($n = 25$ Seeds)}
+Table~\ref{tab:ablations} reports component-wise ablations across $n = 25$ seeds. Under the 6-input turbulent arena with west-facing initialization, untrained random-weight networks exhibit high inter-seed variance (SD $49.65$--$65.00$), and differences among Bio-SNN variants are not statistically significant (Welch $p \ge 0.21$). This confirms that untrained reservoir performance is sensitive to task initialization and that \textit{policy learning is required} to establish reliable sensorimotor navigation.
+
+\begin{table}[t]
+\centering
+\caption{Component-Wise Untrained Ablations ($n = 25$ Seeds)}
+\label{tab:ablations}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Architecture / Ablation Variant} & \textbf{Final Dist (Mean $\pm$ SD)} & \textbf{Firing Rate} & \textbf{Welch $p$} \\
+\midrule
+\textbf{Bio-SNN (Full: 98.5\%, LogNormal, Dale, $\beta{=}0.95$)} & \textbf{135.26 $\pm$ 55.58} & \textbf{8.05\%} & \textbf{Reference} \\
+Bio-SNN (No Dale: random $\pm$ signs) & 113.52 $\pm$ 65.00 & 8.45\% & 0.210 \\
+Bio-SNN (Gaussian weights, matched RMS) & 140.40 $\pm$ 54.50 & 8.06\% & 0.743 \\
+Bio-SNN ($\beta = 0.85$, faster leak) & 143.96 $\pm$ 54.35 & 6.25\% & 0.578 \\
+Bio-SNN (Sparsity $= 95.0\%$) & 136.59 $\pm$ 55.70 & 10.40\% & 0.933 \\
+Bio-SNN (Sparsity $= 99.5\%$) & 135.90 $\pm$ 57.06 & 7.48\% & 0.968 \\
+Uniform Sparse ANN (98.5\% sparse) & 121.79 $\pm$ 62.19 & --- & 0.423 \\
+Dense ANN Baseline (0\% sparse) & 115.45 $\pm$ 64.20 & --- & 0.249 \\
+Bio-SNN Shuffled-Input Control & 138.78 $\pm$ 55.38 & 8.06\% & 0.823 \\
+Random Walk Control & 104.80 $\pm$ 49.65 & 0.00\% & 0.047 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evolutionary Strategy (ES) Readout Training ($n = 10$ Seeds)}
+We train only the linear readout $W_{\text{out}}$ using a $(1+5)$-Evolutionary Strategy (8 generations, $\sigma = 0.08$, fitness $= -d_{\text{final}} + 20 \cdot \mathbf{1}_{\text{reached}} - 0.01 \cdot \text{steps}$) and evaluate on $n = 10$ unseen turbulence seeds (Table~\ref{tab:es_training}, Fig.~\ref{fig:pareto}). Readout training substantially improves Bio-SNN navigation ($135.26 \to 44.59$, 50.0\% arrival success) while preserving ultra-low core arithmetic energy ($0.459~\mu\text{J}$). Trained Sparse ANN (98.5\%) achieves higher success (90.0\%, $18.09 \pm 11.33$) at $33.1\times$ higher core energy ($15.201~\mu\text{J}$), because continuous ReLU activations provide smoother linear readout separability than binary $\{0, 1\}$ spikes under a compact 8-generation ES budget.
+
+\begin{table}[t]
+\centering
+\caption{ES Readout Training ($n = 10$ Held-Out Seeds, 45~nm CMOS)}
+\label{tab:es_training}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Trained Model (ES on $W_{\text{out}}$)} & \textbf{Dist (Mean $\pm$ SD)} & \textbf{Success} & \textbf{Core Energy} & \textbf{vs.\ Bio-SNN} \\
+\midrule
+\textbf{Trained Bio-SNN (98.5\%)} & \textbf{44.59 $\pm$ 50.15} & \textbf{50.0\%} & \textbf{0.459 $\mu$J} & \textbf{1.0$\times$} \\
+Trained Sparse ANN (98.5\%) & 18.09 $\pm$ 11.33 & 90.0\% & 15.201 $\mu$J & 33.1$\times$ \\
+Trained Dense ANN & 37.23 $\pm$ 53.22 & 70.0\% & 1,376.467 $\mu$J & 2,998.8$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/paper1_arena_and_pareto.png}
+    \caption{(a) 2D turbulent olfactory plume arena ($200 \times 100$ units, 12 obstacles) comparing an untrained Bio-SNN trajectory against an ES-trained Bio-SNN reaching the source zone ($d_{\text{source}} < 15.0$). (b) Energy--accuracy Pareto trade-off across $n = 10$ held-out seeds at 45~nm CMOS.}
+    \label{fig:pareto}
+\end{figure}
+
+\subsection{Lagrangian Filament-Plume: FORCE vs.\ Surrogate BPTT ($n = 20$ Seeds)}
+To address the patch-approximation limitation of sinusoidal turbulence and the ES readout bottleneck, we evaluate a Lagrangian advected-filament plume (intermittent puffs with Ornstein-Uhlenbeck meandering eddies and clean-air gaps) comparing backprop-free reservoir readouts---filtered spike-rate Ridge~\cite{mannella2015selection} and online FORCE/RLS~\cite{nicola2017supervised}---against fast-sigmoid surrogate-gradient BPTT~\cite{neftci2019surrogate} (35 epochs, $n = 12$ training seeds, fixed 98.5\% mask and 80/20 Dale polarity; Table~\ref{tab:filament}).
+
+Online FORCE/RLS closes most of the accuracy gap ($50.0\% \to 85.0\%$) at $0.428~\mu\text{J}$ while keeping recurrent connectome weights frozen, whereas surrogate-gradient BPTT reaches $90.0\%$ at $0.335~\mu\text{J}$ ($22.7\times$ lower than Sparse ANN at $7.589~\mu\text{J}$ and $3{,}449\times$ lower than Dense ANN). Under BPTT, unconstrained Dense ANN diverges on 6/20 unseen filament seeds due to recurrent ReLU activation blow-up, highlighting the stabilizing effect of 98.5\% structural sparsity.
+
+\begin{table}[t]
+\centering
+\caption{Lagrangian Filament-Plume Evaluation ($n = 20$ Unseen Seeds)}
+\label{tab:filament}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model (Filament Plume)} & \textbf{Dist (Mean $\pm$ SD)} & \textbf{Success} & \textbf{Core Energy} & \textbf{vs.\ BPTT SNN} \\
+\midrule
+\textbf{Bio-SNN (Surrogate BPTT)} & \textbf{17.74 $\pm$ 11.49} & \textbf{90.0\%} & \textbf{0.335 $\mu$J} & \textbf{1.0$\times$} \\
+\textbf{Bio-SNN (Online FORCE/RLS)} & \textbf{19.55 $\pm$ 13.10} & \textbf{85.0\%} & \textbf{0.428 $\mu$J} & \textbf{1.3$\times$} \\
+Bio-SNN (Filtered Rate + Ridge) & 23.51 $\pm$ 16.44 & 75.0\% & 0.493 $\mu$J & 1.5$\times$ \\
+Sparse ANN (98.5\%, BPTT) & 14.05 $\pm$ 0.57 & 100.0\% & 7.589 $\mu$J & 22.7$\times$ \\
+Dense ANN (0\%, BPTT) & --- (6/20 diverged) & 70.0\% & 1,154.563 $\mu$J & 3,449.0$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion \& Limitations}
+Connectome-inspired Bio-SNNs deliver a $33.1\times$ core arithmetic energy advantage over matched 98.5\%-sparse ANNs under compact ES readout training. On realistic Lagrangian odor-filament plumes, replacing binary-spike ES with synaptic spike filtering and online FORCE/RLS~\cite{nicola2017supervised} raises arrival success from $50.0\%$ to $85.0\%$ at $0.428~\mu\text{J}$ without modifying any recurrent weight, while surrogate-gradient BPTT reaches $90.0\%$ at $0.335~\mu\text{J}$ ($22.7\times$ lower than Sparse ANN and $3{,}449\times$ lower than Dense ANN). Incorporating mushroom-body sparse-coding plasticity~\cite{rapp2020spiking} and vector-based edge-tracking memory~\cite{siliciano2026vector} alongside hardware-in-the-loop SRAM profiling remains our next step.
+
+\begin{thebibliography}{16}
+\bibitem{dorkenwald2024neuronal} S. Dorkenwald et al., ``Neuronal wiring diagram of an adult brain,'' \textit{Nature}, vol. 634, pp. 124--138, 2024.
+\bibitem{schlegel2024whole} P. Schlegel et al., ``Whole-brain annotation and multi-connectome cell typing of Drosophila,'' \textit{Nature}, vol. 634, pp. 139--152, 2024.
+\bibitem{horowitz2014computing} M. Horowitz, ``1.1 Computing's energy problem (and what we can do about it),'' in \textit{Proc. IEEE ISSCC}, pp. 10--14, 2014.
+\bibitem{davies2018loihi} M. Davies et al., ``Loihi: A neuromorphic manycore processor with on-chip learning,'' \textit{IEEE Micro}, vol. 38, no. 1, pp. 82--99, 2018.
+\bibitem{merolla2014million} P. A. Merolla et al., ``A million spiking-neuron integrated circuit with a scalable communication network,'' \textit{Science}, vol. 345, pp. 668--673, 2014.
+\bibitem{roy2019towards} K. Roy, A. Jaiswal, and P. Panda, ``Towards spike-based machine intelligence with neuromorphic computing,'' \textit{Nature}, vol. 575, pp. 607--617, 2019.
+\bibitem{maass2002real} W. Maass, T. Natschl\"{a}ger, and H. Markram, ``Real-time computing without stable states: Liquid state machines,'' \textit{Neural Comput.}, vol. 14, pp. 2531--2560, 2002.
+\bibitem{song2005highly} S. Song et al., ``Highly nonrandom features of synaptic connectivity in local cortical circuits,'' \textit{PLoS Biol.}, vol. 3, e68, 2005.
+\bibitem{dale1935pharmacology} H. H. Dale, ``Pharmacology and nerve-endings,'' \textit{Proc. R. Soc. Med.}, vol. 28, pp. 319--332, 1935.
+\bibitem{carde2008navigational} R. T. Card\'{e} and M. A. Willis, ``Navigational strategies used by insects to find distant, wind-borne sources of odor,'' \textit{J. Chem. Ecol.}, vol. 34, pp. 854--866, 2008.
+\bibitem{neftci2019surrogate} E. O. Neftci, H. Mostafa, and F. Zenke, ``Surrogate gradient learning in spiking neural networks,'' \textit{IEEE Signal Process. Mag.}, vol. 36, pp. 51--63, 2019.
+\bibitem{han2015learning} S. Han et al., ``Learning both weights and connections for efficient neural network,'' in \textit{Proc. NeurIPS}, 2015.
+\bibitem{rapp2020spiking} H. Rapp and M. P. Nawrot, ``A spiking neural program for sensorimotor control during foraging in flying insects,'' \textit{PNAS}, vol. 117, no. 45, pp. 28412--28421, 2020.
+\bibitem{siliciano2026vector} A. F. Siliciano et al. and V. Ruta, ``A vector-based strategy for olfactory navigation in Drosophila,'' \textit{Nature}, vol. 657, pp. 443--454, 2026.
+\bibitem{mannella2015selection} F. Mannella and G. Baldassarre, ``Selection of cortical dynamics for motor behaviour by the basal ganglia,'' \textit{Biol. Cybern.}, vol. 109, pp. 575--595, 2015.
+\bibitem{nicola2017supervised} W. Nicola and C. Clopath, ``Supervised learning in spiking neural networks with FORCE training,'' \textit{Nat. Commun.}, vol. 8, 2208, 2017.
+\end{thebibliography}
+
+\end{document}

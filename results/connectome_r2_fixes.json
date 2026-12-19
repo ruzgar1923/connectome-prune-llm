@@ -1,0 +1,12 @@
+{
+  "llama_3b_equal_budget_2_4": [
+    {"method": "Uniform 2:4 N:M (50.0%)", "emp_sparsity_pct": 50.0, "nominal_gb": 2.625, "ppl_bos": 60.78, "ppl_non_strided": 121.78},
+    {"method": "2:4-MLP + Dense-Attn (0% Attn)", "emp_sparsity_pct": 37.5, "nominal_gb": 3.281, "ppl_bos": 29.528, "ppl_non_strided": 36.0},
+    {"method": "Matched-Budget Uniform Wanda+Scale", "emp_sparsity_pct": 43.75, "nominal_gb": 2.953, "ppl_bos": 20.458, "ppl_non_strided": 31.637},
+    {"method": "Hybrid 2:4-MLP + Protected-Attn (25%)", "emp_sparsity_pct": 43.75, "nominal_gb": 2.953, "ppl_bos": 29.142, "ppl_non_strided": 40.849}
+  ],
+  "qwen_1_5b_fp16_partial": [
+    {"dtype": "float16", "method": "Uniform-Wanda+Scale (25%)", "ppl": 12.082},
+    {"dtype": "float16", "method": "Hub-Only (gamma=1.0)", "ppl": 12.051}
+  ]
+}

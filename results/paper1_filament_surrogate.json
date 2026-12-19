@@ -1,0 +1,32 @@
+{
+  "arena": "FilamentPlumeArena (Lagrangian advected filaments)",
+  "training": "Surrogate-Gradient BPTT (35 epochs, n=12 seeds)",
+  "eval": "Closed-loop unseen filament seeds (n=20)",
+  "bio_snn": {
+    "n_eval": 20,
+    "success_rate_pct": 90.0,
+    "dist_mean": 17.74202098546986,
+    "dist_std": 11.487658763917889,
+    "core_energy_uj_mean": 0.33475747499999997,
+    "firing_rate_pct": 20.416502259433138
+  },
+  "sparse_ann": {
+    "n_eval": 20,
+    "success_rate_pct": 100.0,
+    "dist_mean": 14.05118613694412,
+    "dist_std": 0.5675845892119125,
+    "core_energy_uj_mean": 7.58936934,
+    "firing_rate_pct": null
+  },
+  "dense_ann": {
+    "n_eval": 20,
+    "success_rate_pct": 70.0,
+    "dist_mean": NaN,
+    "dist_std": NaN,
+    "core_energy_uj_mean": 1154.5631999999998,
+    "firing_rate_pct": null
+  },
+  "energy_ratio_sparse_ann_vs_snn": 22.671246818312273,
+  "energy_ratio_dense_ann_vs_snn": 3448.9542018441857,
+  "elapsed_sec": 99.83
+}

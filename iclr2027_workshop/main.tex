@@ -1,0 +1,192 @@
+% ============================================================================
+% ConnectomePrune-LLM: ICLR 2027 Workshop Submission (Overleaf-Ready)
+% Compile with pdfLaTeX. Toggle \anonymoustrue / \anonymousfalse below.
+% When submitting to a specific ICLR 2027 workshop, replace the geometry/font
+% block with \usepackage{iclr2027_conference,times} if required by the CFP.
+% ============================================================================
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[letterpaper, left=1in, right=1in, top=1in, bottom=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{multirow}
+
+% --- Double-Blind Toggle ---
+\newif\ifanonymous
+\anonymoustrue  % Change to \anonymousfalse for camera-ready / arXiv
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{\textbf{ConnectomePrune: Attention-Protective Non-Uniform Sparsification for Compact Language Models}}
+
+\ifanonymous
+\author{
+  Anonymous Author(s) \\
+  Submitted to ICLR 2027 Workshop Track (Double-Blind Review)
+}
+\else
+\author{
+  R\"uzgar Vatansever \\
+  Independent Researcher, \c{S}ehit \"O\u{g}retmen Necmeddin Kuyucu Anatolian High School \\
+  Gebze, Kocaeli, Turkey \\
+  \texttt{rzvatansevertr@gmail.com} \quad ORCID: \texttt{0009-0004-9477-8422} \\
+  Code: \url{https://github.com/ruzgar1923/connectome-prune-llm}
+}
+\fi
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Post-training pruning typically enforces uniform sparsity across all linear projections within a transformer block. Conceptually motivated by heterogeneous routing-versus-local-pathway density in biological connectomes \citep{dorkenwald2024,schlegel2024}, we propose \textbf{ConnectomePrune-LLM}, a training-free, depth-invariant intra-block heuristic ($\alpha_{\text{attn}} = \kappa \cdot S_0$ with pre-specified $\kappa = 0.75$ inside a broad flat plateau $\kappa \in [0.50, 0.75]$; $\alpha_{\text{mlp}}$ solved via parameter conservation). At 27.1\% sparsity on LLaMA-3.2-1B-Instruct, pairing attention protection with an optional output-scaling heuristic ($\gamma = 1/\sqrt{1-\alpha}$) matches OWL+Scaling (11.48 vs.\ 11.51 WikiText-2 PPL). At \textbf{40--50\% high sparsity}, disabling $\gamma$ ($\gamma = 1.0$) isolates the benefit of Attention-Hub Protection: across \textbf{5 C4 seeds (42--46)} on 1B, unscaled Hub-Only achieves \textbf{26.01 $\pm$ 0.06 PPL at 40\%} (vs.\ Uniform Wanda 28.72 $\pm$ 0.18) and \textbf{41.41 $\pm$ 0.37 PPL at 50\%} (vs.\ Uniform 56.50 $\pm$ 1.02; $p < 5 \times 10^{-6}$), outperforms \textbf{RIA} at 50\% (35.27 vs.\ 37.93 BOS-PPL), and improves LLaMA-3.2-3B, SmolLM2-1.7B, and Qwen2.5-1.5B (19.51 vs.\ 19.97 at 50\%). Sub-projection ablation further reveals that GQA-compressed LLaMA-1B bottlenecks at $W_{q,k,v}$ routing whereas full-KV SmolLM2-1.7B bottlenecks at $W_o$ aggregation. Carving runs in 24\,s on CPU ($<$3.5\,GB RAM).
+\end{abstract}
+
+\section{Introduction \& Methodological Positioning}
+Standard post-training pruning operates uniformly across all linear projections within a transformer block (SparseGPT~\citep{frantar2023}, Wanda~\citep{sun2024}, RIA~\citep{zhang2024ria}, DSnoT~\citep{zhang2024dsnot}; cf.\ structured SliceGPT~\citep{ashkboos2024}). Non-uniform depth allocators—such as OWL~\citep{yin2024} and AlphaPruning~\citep{lu2024}—redistribute sparsity \emph{across layers} but enforce uniform pruning within each block. Conversely, BESA~\citep{xu2024} optimizes within-block allocation via differentiable relaxation. ConnectomePrune offers a \textbf{training-free, depth-invariant intra-block heuristic} parameterized by $(\kappa, \gamma)$. At 27\% sparsity on 1B, it matches OWL+Scaling (11.48 vs.\ 11.51 PPL, within seed SD) without layer-wise outlier search; its primary advantage emerges at 40--50\% sparsity.
+
+\section{Empirical Saliency Profile \& Conceptual Motivation}
+Biological connectomics~\citep{dorkenwald2024,schlegel2024} provides conceptual inspiration for separating routing circuits from local feed-forward pathways. Profiling unnormalized activation-weighted saliency $\psi_l = S_{\text{attn}} / S_{\text{mlp}}$ (where $S_{ij} = |W_{ij}| \cdot \|X_j\|_2$) in LLaMA-3.2-1B-Instruct shows $\psi_l = 1.26\times$--$2.28\times$ across all 16 layers (Figure~\ref{fig:saliency}). Because $W_{q,k,v}$ receive RMSNorm states whereas $W_{\text{down}}$ receives post-SwiGLU activations, $\psi_l$ reflects input-scale differences as well as routing density; we therefore treat it strictly as a descriptive profile and use Inverse-Hub ablation as an attention-sensitivity check rather than a causal proof of $\psi_l$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig1_layer_saliency_ratio.png}
+    \caption{(a) Mean activation-weighted saliency density for Attention vs.\ MLP projections across layers in LLaMA-3.2-1B-Instruct. (b) Relative saliency ratio $\psi_l$ ($1.26\times$ to $2.28\times$).}
+    \label{fig:saliency}
+\end{figure}
+
+\section{ConnectomePrune Methodology \& Decision Rule}
+\paragraph{Closed-Form Parameter Budgeting.}
+In Meta LLaMA-3.2-1B-Instruct ($L=16, d=2048, H_q=32, H_{kv}=8, d_{\text{ffn}}=8192$), linear parameters partition into attention $W_{\text{attn}}$ ($N_{\text{attn}} = 167.77\text{M}$, 17.24\%) and feed-forward $W_{\text{mlp}}$ ($N_{\text{mlp}} = 805.31\text{M}$, 82.76%), totaling $N_{\text{total}} = 973.08\text{M}$ weights. With nominal base sparsity $S_0 = 0.25$, target attention sparsity is $\alpha_{\text{attn}} = \kappa \cdot S_0 = 0.75 \cdot 0.25 = 0.1875$ (18.75\%). To achieve target global linear sparsity $S_{\text{target}} = 0.27025$ (27.03\%, or 262,982,861 weights; empirical zeroing is 27.10\% due to ties), feed-forward sparsity $\alpha_{\text{mlp}}$ is solved via exact parameter conservation:
+\begin{equation}
+\alpha_{\text{mlp}} = \frac{N_{\text{total}} \cdot S_{\text{target}} - N_{\text{attn}} \cdot \alpha_{\text{attn}}}{N_{\text{mlp}}} = \frac{973.08\text{M} \cdot 0.27025 - 167.77\text{M} \cdot 0.1875}{805.31\text{M}} = 0.2875 \text{ (28.75\%)}.
+\end{equation}
+
+\paragraph{Why Uniform Budgeting Outperforms Joint Wanda.}
+Unconstrained Intra-Block Joint Wanda naturally prunes attention less (19.38\% vs.\ 28.67\% MLP), but progressively increases attention pruning in deeper layers up to 22.4\% (Layer 15). Enforcing depth-invariant $\alpha_{\text{attn}} = 18.75\%$ shields late-stage semantic aggregation, yielding a consistent $+0.140 \pm 0.010$ PPL gain over Joint Wanda + Scaling across all 3 matched calibration seeds (42, 43, 44; paired $t = 24.25$, $\text{df} = 2$, $p = 0.0017$).
+
+\paragraph{Homeostatic Output-Selective Scaling \& Operational Decision Rule.}
+Inspired by homeostatic synaptic scaling~\citep{turrigiano2008}, compensatory scaling $\gamma = 1/\sqrt{1 - \alpha}$ is applied selectively to residual output projections ($W_o$ and $W_{\text{down}}$): $\gamma_o = 1/\sqrt{1 - 0.1875} \approx 1.109$ and $\gamma_{\text{down}} = 1/\sqrt{1 - 0.2875} \approx 1.185$, while bypassing $W_{q,k,v}$ to preserve softmax temperature. We specify a simple operational rule for practitioners: \emph{enable $\gamma$ optionally in moderate sparsity regimes ($S_0 \le 0.30$), and disable $\gamma$ ($\gamma = 1.0$) in high-sparsity regimes ($S_0 \ge 0.35$)}, where output amplification destabilizes sparse residual streams (Section~\ref{sec:c4}).
+
+\section{Main Empirical Results (1B \& 3B Scale)}
+\paragraph{Primary 1B Evaluation (Regime A), RIA Comparison \& Zero-Shot Validation.}
+Regime A (128 C4 sequences $\times$ 512 tokens, 3 seeds, BOS-warmed strided eval) is our primary 27\% benchmark (11.48 $\pm$ 0.04, matching OWL+Scaling 11.51 $\pm$ 0.04; non-strided chunk eval without BOS yields a higher baseline scale: Dense 18.35 vs.\ 11.24). On \textbf{5 C4 seeds (42--46, 40-chunk non-strided)}, ConnectomePrune (20.660 $\pm$ 0.039) outperforms Uniform Wanda+Scale (21.021 $\pm$ 0.036; $\Delta = +0.362 \pm 0.063$, $t = 12.83$, $\text{df} = 4$, $p = 2.12 \times 10^{-4}$). In 40-chunk BOS-warmed eval at 40--50\%, unscaled Hub-Only also outperforms \textbf{RIA}~\citep{zhang2024ria}: \textbf{24.417} vs.\ RIA 24.464 (Uniform 25.714) at 40\%, and \textbf{35.265} vs.\ RIA 37.930 (Uniform 43.379) at 50\%. On full \textbf{HumanEval (164, pass@1)}, ConnectomePrune solves 28.66\% (47/164) vs.\ Uniform 26.83\% (44/164) and Dense 32.93\% (54/164). On \textbf{full zero-shot validation at 40\%}, Hub-Only and Uniform Wanda remain within statistical parity on full \textbf{PIQA (1,838)} (72.80\% vs.\ 72.63\%; Dense 74.43\%) and full \textbf{WinoGrande (1,267)} (55.09\% vs.\ 55.56\%; Dense 57.93%), while $n=500$ subsets yield BoolQ 69.2\% vs.\ 65.6\% (Dense 71.8\%) and ARC-Easy 51.4\% vs.\ 51.6\% (Dense 56.4\%). Notably, log-likelihood ranking accuracy on multiple-choice benchmarks is less sensitive to moderate token-distribution shifts at 40\% than generative perplexity or code synthesis, whereas downstream separation widens on full-KV architectures (e.g., SmolLM2-1.7B +2.6\% ARC / +2.8\% HellaSwag at 40\%; Table~\ref{tab:multiarch}).
+
+\begin{table}[t]
+\centering
+\caption{LLaMA-3.2-1B-Instruct primary Regime A comparison (27\% sparsity, 3 calibration seeds). Dense-Agreement denotes fraction of 200 greedy next-token predictions matching the dense model.}
+\label{tab:main1b}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Sparsity (Tgt/Emp) & WikiText-2 (512 / 2k) & Code Syntax ($n=50$) & Dense-Agree ($n=200$) \\
+\midrule
+Dense Baseline & 0.0\% / 0.0\% & 11.24 $\pm$ 0.03 / 10.68 & 100.0\% (50/50) & 100.0\% (200/200) \\
+Standard Wanda & 27.03\% / 27.04\% & 12.85 $\pm$ 0.03 / 12.18 & 80.0\% (40/50) & 95.0\% (190/200) \\
+SparseGPT & 27.03\% / 27.03\% & 12.11 $\pm$ 0.04 / 11.52 & 92.0\% (46/50) & 98.0\% (196/200) \\
+Intra-Block Joint Wanda+Scale & 27.07\% / 27.07\% & 11.62 $\pm$ 0.05 / 11.08 & 96.0\% (48/50) & 98.5\% (197/200) \\
+OWL / OWL + Hub & 27.03\% / 27.14\% & 11.84 / 11.61 & 96.0\% / 98.0\% & 98.5\% / 99.0\% \\
+OWL + Scaling & 27.03\% / 27.14\% & 11.51 $\pm$ 0.04 / 10.95 & 98.0\% (49/50) & 99.0\% (198/200) \\
+Inverse-Hub Control (Attn 37.5\%) & 27.07\% / 27.07\% & 41.82 $\pm$ 0.25 & 42.0\% (21/50) & 42.0\% (84/200) \\
+\textbf{ConnectomePrune (Ours)} & \textbf{27.03\% / 27.10\%} & \textbf{11.48 $\pm$ 0.04 / 10.92} & \textbf{100.0\% (50/50)} & \textbf{100.0\% (200/200)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{5-Seed verification, full HumanEval ($n=164$), and equal-budget 2:4 N:M hybrid evaluation.}
+\label{tab:hybrid24}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Benchmark / Suite & Baseline / Uniform & ConnectomePrune / Hybrid & Reference / Takeaway \\
+\midrule
+1B 5-Seed PPL (40-ch.\ non-strided) & 21.021 $\pm$ 0.036 & \textbf{20.660 $\pm$ 0.039} & $\Delta=+0.362$, $p=2.12\times 10^{-4}$ \\
+1B HumanEval ($n=164$, pass@1) & 26.83\% (44/164) & \textbf{28.66\% (47/164)} & Dense 32.93\% (+3 problems) \\
+3B 2:4 N:M (BOS / Non-strided) & Unif.\ 2:4: 60.78 / 121.8 & \textbf{Hybrid 2:4-MLP+25\% Attn: 29.14} & Matches 2:4+Dense Attn (29.53) \\
+3B Matched-Budget (43.75\%, 2.95 GB) & Unstr.\ Wanda: 20.46 & Hybrid 2:4: 29.14 & 2:4 costs $+8.68$ PPL vs.\ unstr. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Multi-architecture (LLaMA-3.2-3B, SmolLM2-1.7B, Qwen2.5), full downstream ARC-Challenge ($n=1,172$) / HellaSwag ($n=1,000$), and 40--50\% high-sparsity results.}
+\label{tab:multiarch}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Model & Sparsity / Active GB & Method & WikiText-2 PPL & ARC (1172) / HS (1k) \\
+\midrule
+LLaMA-3.2-3B & 0.0\% / 5.25 GB & Dense Baseline & 15.050 & 41.13\% / 39.20\% \\
+LLaMA-3.2-3B & 27.0\% / 3.83 GB & Uniform / Connectome & 16.960 / \textbf{16.048} & 40.96\% / 40.87\% (HS 37.6\%) \\
+LLaMA-3.2-3B & 40.0\% / 3.15 GB & Uniform / Connectome & 25.377 / \textbf{20.857} & 37.29\% / \textbf{37.71\%} (HS 37.4\%) \\
+\midrule
+SmolLM2-1.7B & 27.0\% / 2.19 GB & Uniform / Connectome & 11.891 / \textbf{11.832} & 43.60\% / \textbf{44.37\%} (HS 53.1 / \textbf{54.7\%}) \\
+SmolLM2-1.7B & 40.0\% / 1.80 GB & Uniform / Connectome & 16.333 / \textbf{15.049} & 40.19\% / \textbf{42.83\%} (HS 50.9 / \textbf{53.7\%}) \\
+\midrule
+LLaMA-3.2-1B & 40\% / 50\% (5 seeds) & Hub-Only vs.\ Unif.\ / OWL & \textbf{26.01} vs.\ 28.72 / 33.07 & 50\%: \textbf{41.41} vs.\ 56.50 / 106.2 \\
+Qwen2.5-1.5B & 40\% / 50\% ($\gamma=1.0$) & Hub-Only vs.\ Unif.\ / Inv. & \textbf{14.14} vs.\ 14.20 / 17.29 & 50\%: \textbf{19.51} vs.\ 19.97 / 167.4 \\
+Qwen2.5-3B & 27.0\% ($\gamma=1.05$) & Unif.\ / Connectome & 10.09 / 10.13 & ARC(200): 49.0\% / 46.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Held-Out C4 Validation ($\kappa$), Sub-Projection Contrast \& High-Sparsity Ablation}
+\label{sec:c4}
+\paragraph{Pre-Specified $\kappa = 0.75$ \& Broad Plateau on Held-Out C4.}
+Sweeping $\kappa \in \{0.40, 0.50, 0.60, 0.75, 0.90, 1.00\}$ on held-out C4 validation (30 chunks, leaving WikiText-2 untouched) yields $[23.797, \mathbf{23.737}, 23.840, 24.078, 24.328]$ at 27\%, $[30.733, \mathbf{30.626}, 30.747, 30.998, 31.938, 33.332]$ at 40\%, and $[46.550, 45.092, \mathbf{43.839}, 44.856, 49.967, 58.422]$ at 50\%, confirming that $\kappa \in [0.50, 0.75]$ forms a broad flat plateau without post-hoc tuning (Figure~\ref{fig:highsp}).
+
+\paragraph{Cross-Model Sub-Projection Contrast (GQA vs.\ MHA).}
+On GQA-compressed \textbf{LLaMA-3.2-1B-Instruct} ($H_q=32, H_{kv}=8$, 17.2\% attn share), protecting only $W_{q,k,v}$ captures nearly all of all-attention protection (40\%: \textbf{26.300} vs.\ 26.099; 50\%: \textbf{42.858} vs.\ 42.070), whereas $W_o$-only degrades sharply (28.884 / 58.585). Conversely, on full-KV \textbf{SmolLM2-1.7B-Instruct} ($H_q=H_{kv}=32$, 24.6\% attn share), $W_o$-only (\textbf{13.908} / \textbf{18.108}) outperforms both $W_{q,k,v}$-only (14.116 / 19.619) and all-attention (14.101 / 19.734), indicating compressed-KV models bottleneck at $W_{q,k,v}$ routing while full-KV models bottleneck at output aggregation $W_o$.
+
+\paragraph{40--50\% Component Ablation (5 Seeds, Unscaled vs.\ Scaled).}
+Across 5 C4 seeds (42--46, BOS-warmed 40-chunk WikiText-2) on 1B with $\gamma = 1.0$, unscaled Hub-Only ($\kappa = 0.75$) achieves $26.01 \pm 0.06$ at 40\% (vs.\ Uniform Wanda $28.72 \pm 0.18$, $p = 4.49\times 10^{-6}$; OWL $[\lambda=0.08, M=5]$ $33.07 \pm 0.43$; OWL+Hub $28.12 \pm 0.17$) and $41.41 \pm 0.37$ at 50\% (vs.\ Uniform $56.50 \pm 1.02$, $p = 4.10\times 10^{-6}$; OWL $106.23 \pm 3.97$; OWL+Hub $53.03 \pm 0.68$). Enabling $\gamma = 1/\sqrt{1-\alpha}$ at 40--50\% degrades every method (seed 42: Uniform $28.53 \to 30.03$ / $56.40 \to 73.44$; Hub-Only $25.95 \to 27.04$ / $40.89 \to 48.19$). On LLaMA-3.2-3B at 40\% (BOS-warmed), ConnectomePrune (\textbf{17.04}) beats unscaled OWL (17.94), Uniform+Scale (18.10), and OWL+Scale (19.06).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig2_high_sparsity_and_kappa.png}
+    \caption{(a) High-sparsity (40--50\%, $\gamma = 1.0$) WikiText-2 perplexity across LLaMA-3.2 (1B, 3B), SmolLM2-1.7B, and Qwen2.5-1.5B. (b) Held-out C4 validation sweep across $\kappa \in [0.40, 1.00]$.}
+    \label{fig:highsp}
+\end{figure}
+
+\section{Architectural Boundary, Hardware Scope \& Limitations}
+\paragraph{Disentangling $\gamma$ Transfer from Attention Protection on Qwen2.5.}
+When $\gamma$ is transferred zero-shot to Qwen2.5-1.5B (28 layers, 11.76\% attention share, bf16), PPL degrades (28.47 vs.\ Wanda 27.44), while recalibrating mild $\gamma = 1.050$ recovers 14.310. Testing \textbf{unscaled Hub-Only ($\kappa = 0.75, \gamma = 1.0$) on Qwen2.5-1.5B (fp16) at 40--50\%} outperforms Uniform Wanda at both 40\% (\textbf{14.139} vs.\ 14.201; Inv-Hub 17.287) and 50\% (\textbf{19.514} vs.\ 19.965; Inv-Hub 167.363), confirming the prior Qwen failure was caused by $\gamma$ over-amplification in deeper stacks rather than attention protection.
+
+\paragraph{Hardware Scope \& Memory Footprint.}
+Table~\ref{tab:hybrid24} separates hardware-constrained 2:4 N:M from unstructured sparsity on LLaMA-3.2-3B at an exact matched 43.75\% global sparsity (2.953\,GB nominal): Hybrid 2:4-MLP + Protected-Attention (25\%) matches 2:4-MLP + Dense-Attention (29.14 vs.\ 29.53 BOS-PPL) while avoiding Uniform 2:4 collapse (60.78). Reported GB reductions reflect nominal non-zero weight footprints; physical VRAM/latency savings require sparse CSR storage or Ampere+ 2:4 kernels (\texttt{cuSPARSELt}). Finally, 7B--8B+ models exceed our 12.7\,GB host CPU RAM / 15\,GB T4 VRAM budget, bounding our evaluation to 1B--3B compact architectures.
+
+\section{Conclusion}
+ConnectomePrune demonstrates that depth-invariant intra-block attention protection across a broad flat plateau ($\kappa \in [0.50, 0.75]$) is the primary driver of high-sparsity robustness in compact 1B--3B language models, outperforming Uniform Wanda, OWL, and RIA at 40--50\% sparsity while revealing distinct $W_{q,k,v}$ (GQA) versus $W_o$ (full-KV) sub-projection bottlenecks.
+
+\begin{thebibliography}{12}
+\bibitem{sun2024} M. Sun et al., ``A Simple and Effective Pruning Approach for Large Language Models (Wanda),'' \emph{ICLR}, 2024.
+\bibitem{turrigiano2008} G. Turrigiano, ``The Self-Tuning Neuron: Synaptic Scaling of Excitatory Synapses,'' \emph{Cell}, 135(3), 2008.
+\bibitem{yin2024} L. Yin et al., ``Outlier Weighed Layerwise Sparsity (OWL),'' \emph{ICML}, 2024.
+\bibitem{dorkenwald2024} S. Dorkenwald et al., ``Neuronal wiring diagram of an adult brain,'' \emph{Nature}, 634, 2024.
+\bibitem{schlegel2024} P. Schlegel et al., ``Whole-brain annotation and multi-connectome cell typing of Drosophila,'' \emph{Nature}, 634, 2024.
+\bibitem{frantar2023} E. Frantar and D. Alistarh, ``SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot,'' \emph{ICML}, 2023.
+\bibitem{xu2024} P. Xu et al., ``BESA: Pruning Large Language Models with Blockwise Parameter-Efficient Sparsity Allocation,'' \emph{ICLR}, 2024.
+\bibitem{lu2024} H. Lu et al., ``AlphaPruning: Using Heavy-Tailed Self Regularization Theory for Improved Layer-wise Pruning,'' \emph{NeurIPS}, 2024.
+\bibitem{xiao2024} G. Xiao et al., ``Efficient Streaming Language Models with Attention Sinks,'' \emph{ICLR}, 2024.
+\bibitem{zhang2024ria} Y. Zhang et al., ``Plug-and-Play: An Efficient Post-training Pruning Method for Large Language Models (RIA),'' \emph{ICLR}, 2024.
+\bibitem{zhang2024dsnot} Y. Zhang et al., ``Dynamic Sparse No Training (DSnoT),'' \emph{ICLR}, 2024.
+\bibitem{ashkboos2024} S. Ashkboos et al., ``SliceGPT: Compress Large Language Models by Deleting Rows and Columns,'' \emph{ICLR}, 2024.
+\end{thebibliography}
+
+\end{document}

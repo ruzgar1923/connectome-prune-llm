@@ -1,0 +1,22 @@
+{
+  "llama_1b_ablation": [
+    {"sparsity": 0.4, "method": "Uniform-Wanda (No Scale)", "ppl": 28.533},
+    {"sparsity": 0.4, "method": "Uniform-Wanda + Scale", "ppl": 30.026},
+    {"sparsity": 0.4, "method": "OWL (No Scale)", "ppl": 32.618},
+    {"sparsity": 0.4, "method": "OWL + Scale", "ppl": 37.946},
+    {"sparsity": 0.4, "method": "Hub-Only (kappa=0.75, No Scale)", "ppl": 25.951},
+    {"sparsity": 0.4, "method": "ConnectomePrune (kappa=0.75 + Scale)", "ppl": 27.044},
+    {"sparsity": 0.5, "method": "Uniform-Wanda (No Scale)", "ppl": 56.396},
+    {"sparsity": 0.5, "method": "Uniform-Wanda + Scale", "ppl": 73.442},
+    {"sparsity": 0.5, "method": "OWL (No Scale)", "ppl": 103.619},
+    {"sparsity": 0.5, "method": "OWL + Scale", "ppl": 190.491},
+    {"sparsity": 0.5, "method": "Hub-Only (kappa=0.75, No Scale)", "ppl": 40.889},
+    {"sparsity": 0.5, "method": "ConnectomePrune (kappa=0.75 + Scale)", "ppl": 48.188}
+  ],
+  "llama_3b_owl_40": [
+    {"sparsity": 0.4, "method": "Uniform-Wanda + Scale", "ppl": 18.097},
+    {"sparsity": 0.4, "method": "OWL (No Scale)", "ppl": 17.935},
+    {"sparsity": 0.4, "method": "OWL + Scale", "ppl": 19.06},
+    {"sparsity": 0.4, "method": "ConnectomePrune", "ppl": 17.039}
+  ]
+}

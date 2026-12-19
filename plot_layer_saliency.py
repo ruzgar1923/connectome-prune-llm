@@ -43,7 +43,7 @@ def main():
     ax1.plot(layers, mlp_sal, marker="s", markersize=4, color=c_mlp, linewidth=1.8, linestyle="--", label=r"MLP ($W_{gate}, W_{up}, W_{down}$)")
     ax1.fill_between(layers, attn_sal, mlp_sal, color=c_attn, alpha=0.12, label="Excess Attention Density")
     ax1.set_ylabel(r"Mean Saliency ($|W| \cdot \|X\|_2$)", fontsize=8.5, fontweight="bold")
-    ax1.set_xlabel(r"Transformer Layer Index $l \in [0, 15]$", fontsize=8.5, fontweight="bold")
+    ax1.set_xlabel("Transformer Layer Index (Layers 0-15)", fontsize=8.5, fontweight="bold")
     ax1.set_title(r"(a) Activation-Weighted Saliency Density", fontsize=9.2, fontweight="bold", pad=6)
     ax1.grid(True, linestyle=":", alpha=0.6)
     ax1.set_ylim(0.015, 0.220)
@@ -62,7 +62,7 @@ def main():
                  arrowprops=dict(facecolor="#0F172A", shrink=0.08, width=0.8, headwidth=4),
                  fontsize=7.5, fontweight="bold", color="#0F172A")
 
-    ax2.set_xlabel(r"Transformer Layer Index $l \in [0, 15]$", fontsize=8.5, fontweight="bold")
+    ax2.set_xlabel("Transformer Layer Index (Layers 0-15)", fontsize=8.5, fontweight="bold")
     ax2.set_ylabel(r"Saliency Ratio $\psi_l$", fontsize=8.5, fontweight="bold")
     ax2.set_title(r"(b) Attention Saliency Advantage ($\psi_l > 1.0\times$)", fontsize=9.2, fontweight="bold", pad=6)
     ax2.set_xticks(range(0, 16, 2))

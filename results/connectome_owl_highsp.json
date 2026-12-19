@@ -1,0 +1,23 @@
+{
+  "c4_kappa_val": [
+    {"kappa": 0.5, "c4_val_ppl": 23.797},
+    {"kappa": 0.6, "c4_val_ppl": 23.737},
+    {"kappa": 0.75, "c4_val_ppl": 23.84},
+    {"kappa": 0.9, "c4_val_ppl": 24.078},
+    {"kappa": 1.0, "c4_val_ppl": 24.328}
+  ],
+  "high_sparsity_3seeds": {
+    "0.4": {
+      "Uniform-Wanda+Scale": [30.026, 30.114, 30.357],
+      "OWL+Scale": [37.946, 38.868, 38.516],
+      "OWL+Hub+Scale": [30.25, 30.801, 30.992],
+      "ConnectomePrune": [27.044, 27.183, 27.16]
+    },
+    "0.5": {
+      "Uniform-Wanda+Scale": [73.442, 73.56, 75.792],
+      "OWL+Scale": [190.491, 189.882, 213.001],
+      "OWL+Hub+Scale": [74.402, 78.16, 77.026],
+      "ConnectomePrune": [48.188, 50.097, 48.642]
+    }
+  }
+}

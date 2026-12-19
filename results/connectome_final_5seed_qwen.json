@@ -1,0 +1,24 @@
+{
+  "llama_1b_unscaled_5seeds": {
+    "0.4": {
+      "Uniform-Wanda": [28.533, 28.657, 28.938, 28.599, 28.88],
+      "OWL": [32.618, 33.265, 33.049, 33.687, 32.749],
+      "OWL+Hub": [27.904, 28.26, 28.331, 28.059, 28.034],
+      "Hub-Only (ConnectomePrune)": [25.951, 26.114, 26.032, 25.985, 25.982]
+    },
+    "0.5": {
+      "Uniform-Wanda": [56.396, 56.53, 58.036, 56.389, 55.174],
+      "OWL": [103.619, 103.998, 112.136, 102.867, 108.506],
+      "OWL+Hub": [52.438, 53.853, 53.326, 53.306, 52.207],
+      "Hub-Only (ConnectomePrune)": [40.889, 41.909, 41.554, 41.406, 41.283]
+    }
+  },
+  "qwen_1_5b_unscaled_highsp": [
+    {"sparsity": 0.4, "method": "Uniform-Wanda (No Scale)", "ppl": 14.201},
+    {"sparsity": 0.4, "method": "Hub-Only (kappa=0.75, No Scale)", "ppl": 14.139},
+    {"sparsity": 0.4, "method": "Inverse-Hub (No Scale)", "ppl": 17.287},
+    {"sparsity": 0.5, "method": "Uniform-Wanda (No Scale)", "ppl": 19.965},
+    {"sparsity": 0.5, "method": "Hub-Only (kappa=0.75, No Scale)", "ppl": 19.514},
+    {"sparsity": 0.5, "method": "Inverse-Hub (No Scale)", "ppl": 167.363}
+  ]
+}

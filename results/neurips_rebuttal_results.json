@@ -1,0 +1,110 @@
+{
+  "llama_kappa_sweep": [
+    {
+      "kappa": 0.5,
+      "alpha_attn": 0.125,
+      "alpha_mlp": 0.3005,
+      "wikitext2_ppl": 22.225
+    },
+    {
+      "kappa": 0.6,
+      "alpha_attn": 0.15,
+      "alpha_mlp": 0.2953,
+      "wikitext2_ppl": 22.094
+    },
+    {
+      "kappa": 0.75,
+      "alpha_attn": 0.1875,
+      "alpha_mlp": 0.2875,
+      "wikitext2_ppl": 22.282
+    },
+    {
+      "kappa": 0.9,
+      "alpha_attn": 0.225,
+      "alpha_mlp": 0.2797,
+      "wikitext2_ppl": 22.462
+    },
+    {
+      "kappa": 1.0,
+      "alpha_attn": 0.25,
+      "alpha_mlp": 0.2745,
+      "wikitext2_ppl": 22.586
+    }
+  ],
+  "llama_high_sparsity": [
+    {
+      "global_sparsity": 0.4,
+      "mode": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.4,
+      "alpha_mlp": 0.4,
+      "wikitext2_ppl": 42.504
+    },
+    {
+      "global_sparsity": 0.4,
+      "mode": "ConnectomePrune",
+      "alpha_attn": 0.3,
+      "alpha_mlp": 0.4208,
+      "wikitext2_ppl": 30.336
+    },
+    {
+      "global_sparsity": 0.4,
+      "mode": "Inverse-Hub",
+      "alpha_attn": 0.56,
+      "alpha_mlp": 0.3667,
+      "wikitext2_ppl": 146.719
+    },
+    {
+      "global_sparsity": 0.5,
+      "mode": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.5,
+      "alpha_mlp": 0.5,
+      "wikitext2_ppl": 101.32
+    },
+    {
+      "global_sparsity": 0.5,
+      "mode": "ConnectomePrune",
+      "alpha_attn": 0.375,
+      "alpha_mlp": 0.526,
+      "wikitext2_ppl": 68.101
+    },
+    {
+      "global_sparsity": 0.5,
+      "mode": "Inverse-Hub",
+      "alpha_attn": 0.7,
+      "alpha_mlp": 0.4583,
+      "wikitext2_ppl": 15431.881
+    }
+  ],
+  "qwen_gamma_calibration": [
+    {
+      "label": "Hub-Only",
+      "gamma_o": 1.0,
+      "gamma_down": 1.0,
+      "wikitext2_ppl": 14.322
+    },
+    {
+      "label": "Mild-1.025",
+      "gamma_o": 1.025,
+      "gamma_down": 1.025,
+      "wikitext2_ppl": 14.323
+    },
+    {
+      "label": "Mild-1.050",
+      "gamma_o": 1.05,
+      "gamma_down": 1.05,
+      "wikitext2_ppl": 14.31
+    },
+    {
+      "label": "Intermediate-1.080",
+      "gamma_o": 1.06,
+      "gamma_down": 1.08,
+      "wikitext2_ppl": 14.336
+    },
+    {
+      "label": "Qwen-Analytical",
+      "gamma_o": 1.109,
+      "gamma_down": 1.161,
+      "wikitext2_ppl": 14.399
+    }
+  ]
+}

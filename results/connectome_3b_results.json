@@ -1,0 +1,114 @@
+{
+  "llama_3b": [
+    {
+      "sparsity": 0.0,
+      "method": "Dense",
+      "wikitext2_ppl": 15.05,
+      "arc_challenge_acc": 37.5
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.2702,
+      "alpha_mlp": 0.2703,
+      "wikitext2_ppl": 16.96,
+      "arc_challenge_acc": 36.5
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.2027,
+      "alpha_mlp": 0.2928,
+      "wikitext2_ppl": 16.048,
+      "arc_challenge_acc": 37.0
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.3783,
+      "alpha_mlp": 0.2342,
+      "wikitext2_ppl": 21.227,
+      "arc_challenge_acc": 36.5
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.4,
+      "alpha_mlp": 0.4,
+      "wikitext2_ppl": 25.377,
+      "arc_challenge_acc": 34.5
+    },
+    {
+      "sparsity": 0.4,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.3,
+      "alpha_mlp": 0.4333,
+      "wikitext2_ppl": 20.857,
+      "arc_challenge_acc": 35.5
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.56,
+      "alpha_mlp": 0.3467,
+      "wikitext2_ppl": 64.663,
+      "arc_challenge_acc": 30.0
+    }
+  ],
+  "qwen_3b": [
+    {
+      "sparsity": 0.0,
+      "method": "Dense",
+      "wikitext2_ppl": 9.672,
+      "arc_challenge_acc": 48.5
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.2702,
+      "alpha_mlp": 0.2702,
+      "wikitext2_ppl": 10.089,
+      "arc_challenge_acc": 49.0
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.2027,
+      "alpha_mlp": 0.2797,
+      "wikitext2_ppl": 10.129,
+      "arc_challenge_acc": 46.0
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.3783,
+      "alpha_mlp": 0.2552,
+      "wikitext2_ppl": 10.19,
+      "arc_challenge_acc": 47.0
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.4,
+      "alpha_mlp": 0.4,
+      "wikitext2_ppl": 11.439,
+      "arc_challenge_acc": 46.5
+    },
+    {
+      "sparsity": 0.4,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.3,
+      "alpha_mlp": 0.414,
+      "wikitext2_ppl": 11.582,
+      "arc_challenge_acc": 44.0
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.56,
+      "alpha_mlp": 0.3777,
+      "wikitext2_ppl": 12.292,
+      "arc_challenge_acc": 45.5
+    }
+  ]
+}

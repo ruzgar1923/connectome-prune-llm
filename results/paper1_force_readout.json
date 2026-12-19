@@ -1,0 +1,20 @@
+{
+  "arena": "FilamentPlumeArena (same 20 unseen seeds)",
+  "filtered_spike_rate_ridge": {
+    "n_eval": 20,
+    "success_rate_pct": 75.0,
+    "dist_mean": 23.512923585032063,
+    "dist_std": 16.44425858287808,
+    "core_energy_uj_mean": 0.49293845999999997,
+    "firing_rate_pct": 17.519198155109898
+  },
+  "force_rls": {
+    "n_eval": 20,
+    "success_rate_pct": 85.0,
+    "dist_mean": 19.55054864591254,
+    "dist_std": 13.102103990540456,
+    "core_energy_uj_mean": 0.42805358999999993,
+    "firing_rate_pct": 16.986771391571914
+  },
+  "elapsed_sec": 41.53
+}

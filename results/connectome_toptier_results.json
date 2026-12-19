@@ -1,0 +1,20 @@
+{
+  "llama_1b_5seeds_40chunk_wt2": {
+    "seeds": [42, 43, 44, 45, 46],
+    "Dense": [18.353],
+    "Uniform-Wanda+Scale": [21.064, 20.986, 21.025, 21.047, 20.985],
+    "ConnectomePrune": [20.616, 20.680, 20.716, 20.640, 20.646],
+    "Inverse-Hub": [23.433, 25.571, 24.383, 23.213, 23.357]
+  },
+  "llama_1b_humaneval_164": {
+    "Dense": {"passed": 54, "total": 164, "pass_at_1_pct": 32.93},
+    "Uniform-Wanda+Scale": {"passed": 44, "total": 164, "pass_at_1_pct": 26.83},
+    "ConnectomePrune": {"passed": 47, "total": 164, "pass_at_1_pct": 28.66}
+  },
+  "smollm2_1_7b_full_downstream": [
+    {"sparsity": 0.2702, "method": "Uniform-Wanda+Scale", "arc_full_1172": 43.60, "hellaswag_1k": 53.10},
+    {"sparsity": 0.2702, "method": "ConnectomePrune", "arc_full_1172": 44.37, "hellaswag_1k": 54.70},
+    {"sparsity": 0.4000, "method": "Uniform-Wanda+Scale", "arc_full_1172": 40.19, "hellaswag_1k": 50.90},
+    {"sparsity": 0.4000, "method": "ConnectomePrune", "arc_full_1172": 42.83, "hellaswag_1k": 53.70}
+  ]
+}

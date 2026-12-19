@@ -1,0 +1,145 @@
+{
+  "smollm2_1_7b": [
+    {
+      "attn_share_pct": 25.0,
+      "sparsity": 0.0,
+      "method": "Dense",
+      "wikitext2_ppl": 10.937,
+      "arc_acc": 42.5,
+      "hellaswag_acc": 55.5,
+      "tok_per_sec": 35.25,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 3.0
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.2702,
+      "alpha_mlp": 0.2702,
+      "wikitext2_ppl": 11.891,
+      "arc_acc": 41.0,
+      "hellaswag_acc": 53.0,
+      "tok_per_sec": 35.55,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 2.189
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.2027,
+      "alpha_mlp": 0.2928,
+      "wikitext2_ppl": 11.832,
+      "arc_acc": 43.5,
+      "hellaswag_acc": 56.5,
+      "tok_per_sec": 29.2,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 2.189
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.3783,
+      "alpha_mlp": 0.2342,
+      "wikitext2_ppl": 13.478,
+      "arc_acc": 38.5,
+      "hellaswag_acc": 51.0,
+      "tok_per_sec": 32.44,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 2.189
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Uniform-Wanda+Scale",
+      "alpha_attn": 0.4,
+      "alpha_mlp": 0.4,
+      "wikitext2_ppl": 16.333,
+      "arc_acc": 34.5,
+      "hellaswag_acc": 51.0,
+      "tok_per_sec": 36.53,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 1.8
+    },
+    {
+      "sparsity": 0.4,
+      "method": "ConnectomePrune",
+      "alpha_attn": 0.3,
+      "alpha_mlp": 0.4333,
+      "wikitext2_ppl": 15.049,
+      "arc_acc": 40.5,
+      "hellaswag_acc": 51.5,
+      "tok_per_sec": 36.38,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 1.8
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Inverse-Hub",
+      "alpha_attn": 0.56,
+      "alpha_mlp": 0.3467,
+      "wikitext2_ppl": 161.664,
+      "arc_acc": 35.0,
+      "hellaswag_acc": 42.5,
+      "tok_per_sec": 35.98,
+      "dense_linear_gb": 3.0,
+      "active_linear_gb": 1.8
+    }
+  ],
+  "llama_3b_extra": [
+    {
+      "sparsity": 0.0,
+      "method": "Dense",
+      "hellaswag_acc": 57.5,
+      "tok_per_sec": 28.27,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 5.25
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "Uniform-Wanda+Scale",
+      "hellaswag_acc": 56.5,
+      "tok_per_sec": 22.19,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 3.831
+    },
+    {
+      "sparsity": 0.2702,
+      "method": "ConnectomePrune",
+      "hellaswag_acc": 56.0,
+      "tok_per_sec": 28.3,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 3.831
+    },
+    {
+      "sparsity": 0.4,
+      "method": "Uniform-Wanda+Scale",
+      "hellaswag_acc": 56.0,
+      "tok_per_sec": 28.89,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 3.15
+    },
+    {
+      "sparsity": 0.4,
+      "method": "ConnectomePrune",
+      "hellaswag_acc": 56.0,
+      "tok_per_sec": 25.35,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 3.15
+    }
+  ],
+  "nm_2_4_comparison": [
+    {
+      "method": "Uniform 2:4 N:M (50%)",
+      "wikitext2_ppl": 125.133,
+      "tok_per_sec": 27.76,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 2.625
+    },
+    {
+      "method": "Hybrid 2:4-MLP + Protected-Attn (25%)",
+      "wikitext2_ppl": 42.72,
+      "tok_per_sec": 28.54,
+      "dense_linear_gb": 5.25,
+      "active_linear_gb": 2.953
+    }
+  ]
+}

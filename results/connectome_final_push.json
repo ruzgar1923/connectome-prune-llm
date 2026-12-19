@@ -1,0 +1,83 @@
+{
+  "ria_vs_connectome_1b": [
+    {
+      "sparsity": 0.4,
+      "method": "Uniform-Wanda",
+      "wikitext2_bos_ppl": 25.714
+    },
+    {
+      "sparsity": 0.4,
+      "method": "RIA (ICLR24)",
+      "wikitext2_bos_ppl": 24.464
+    },
+    {
+      "sparsity": 0.4,
+      "method": "ConnectomePrune (Hub-Only)",
+      "wikitext2_bos_ppl": 24.417
+    },
+    {
+      "sparsity": 0.5,
+      "method": "Uniform-Wanda",
+      "wikitext2_bos_ppl": 43.379
+    },
+    {
+      "sparsity": 0.5,
+      "method": "RIA (ICLR24)",
+      "wikitext2_bos_ppl": 37.93
+    },
+    {
+      "sparsity": 0.5,
+      "method": "ConnectomePrune (Hub-Only)",
+      "wikitext2_bos_ppl": 35.265
+    }
+  ],
+  "smollm2_qkv_vs_o": [
+    {
+      "sparsity": 0.4,
+      "protect_mode": "qkv_only",
+      "wikitext2_bos_ppl": 14.116
+    },
+    {
+      "sparsity": 0.4,
+      "protect_mode": "o_only",
+      "wikitext2_bos_ppl": 13.908
+    },
+    {
+      "sparsity": 0.4,
+      "protect_mode": "all_attn",
+      "wikitext2_bos_ppl": 14.101
+    },
+    {
+      "sparsity": 0.5,
+      "protect_mode": "qkv_only",
+      "wikitext2_bos_ppl": 19.619
+    },
+    {
+      "sparsity": 0.5,
+      "protect_mode": "o_only",
+      "wikitext2_bos_ppl": 18.108
+    },
+    {
+      "sparsity": 0.5,
+      "protect_mode": "all_attn",
+      "wikitext2_bos_ppl": 19.734
+    }
+  ],
+  "full_zeroshot_1b": [
+    {
+      "method": "Dense",
+      "piqa_full_1838": 74.43,
+      "winogrande_full_1267": 57.93
+    },
+    {
+      "method": "Uniform-Wanda (40%)",
+      "piqa_full_1838": 72.63,
+      "winogrande_full_1267": 55.56
+    },
+    {
+      "method": "Hub-Only (40%, kappa=0.75)",
+      "piqa_full_1838": 72.8,
+      "winogrande_full_1267": 55.09
+    }
+  ]
+}
